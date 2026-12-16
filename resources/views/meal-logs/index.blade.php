@@ -226,7 +226,7 @@
                                 </td>
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <a href="{{ route('meal-logs.edit', $log) }}" class="text-xs font-semibold text-forest underline underline-offset-2 mr-3">Edit</a>
-                                    <form method="POST" action="{{ route('meal-logs.destroy', $log) }}" class="inline" onsubmit="return confirm('Hapus catatan makan ini?')">
+                                    <form method="POST" action="{{ route('meal-logs.destroy', $log) }}" class="inline" data-confirm="Hapus catatan makan ini?" data-confirm-title="Hapus Catatan" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="text-xs font-semibold text-fat hover:underline cursor-pointer">Hapus</button>

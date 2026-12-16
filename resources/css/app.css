@@ -186,8 +186,61 @@ html.np-no-enter .np-enter-hero {
     transform: none !important;
 }
 
+@keyframes np-flash-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .np-flash {
-    animation: np-fade 240ms var(--ease-out-expo) both;
+    animation: np-flash-in 260ms var(--ease-out-expo) both;
+    transition: opacity 180ms ease-out, transform 180ms var(--ease-out-expo);
+}
+
+.np-flash.is-closing {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+}
+
+.np-modal-backdrop {
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+}
+
+.np-modal-backdrop.is-open {
+    opacity: 1;
+}
+
+.np-modal-panel {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+    transition: opacity 220ms var(--ease-out-expo), transform 240ms var(--ease-out-expo);
+}
+
+.np-modal-backdrop.is-open .np-modal-panel {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .np-flash {
+        animation-name: np-fade;
+        animation-duration: 180ms;
+    }
+
+    .np-flash.is-closing {
+        transform: none;
+    }
+
+    .np-modal-panel {
+        transform: none;
+        transition: opacity 150ms ease-out;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

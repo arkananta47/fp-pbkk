@@ -107,7 +107,9 @@
                     <input type="hidden" name="food_id" value="{{ $food->id }}">
                     <input type="hidden" name="logged_date" value="{{ $today }}">
                     <input type="hidden" name="servings" value="1">
-                    <select name="meal_type" aria-label="Waktu makan untuk {{ $food->name }}" class="flex-1 min-h-9 rounded-lg border border-line-strong text-xs px-2.5 bg-surface text-ink">
+                    <select name="meal_type" aria-label="Waktu makan untuk {{ $food->name }}"
+                        onchange="this.closest('article').querySelector('.js-plan-meal-type').value = this.value"
+                        class="flex-1 min-h-9 rounded-lg border border-line-strong text-xs px-2.5 bg-surface text-ink">
                         @foreach($mealTypes as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
                         @endforeach
@@ -117,14 +119,15 @@
                     </button>
                 </form>
 
-                <form method="POST" action="{{ route('meal-plans.store') }}">
+                <form method="POST" action="{{ route('meal-plans.store') }}" class="flex items-center gap-2">
                     @csrf
                     <input type="hidden" name="food_id" value="{{ $food->id }}">
-                    <input type="hidden" name="plan_date" value="{{ $today }}">
-                    <input type="hidden" name="meal_type" value="lunch">
+                    <input type="hidden" name="meal_type" value="{{ array_key_first($mealTypes) }}" class="js-plan-meal-type">
                     <input type="hidden" name="servings" value="1">
-                    <button type="submit" class="w-full min-h-9 rounded-lg bg-subtle hover:bg-line text-ink text-xs font-semibold transition cursor-pointer">
-                        + Masukkan ke Meal Plan
+                    <input type="date" name="plan_date" value="{{ $today }}" required aria-label="Tanggal meal plan untuk {{ $food->name }}"
+                        class="flex-1 min-h-9 rounded-lg border border-line-strong text-xs px-2.5 bg-surface text-ink np-num">
+                    <button type="submit" class="min-h-9 px-3 rounded-lg bg-subtle hover:bg-line text-ink text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+                        + Meal Plan
                     </button>
                 </form>
             </div>

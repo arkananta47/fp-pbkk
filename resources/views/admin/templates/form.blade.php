@@ -172,7 +172,7 @@
     function removeTemplateRow(btn) {
         const rows = document.querySelectorAll('.tpl-row');
         if (rows.length <= 1) {
-            alert('Minimal harus ada 1 baris menu.');
+            window.npNotify('Minimal harus ada 1 baris menu di dalam paket preset.', 'Tidak Bisa Dihapus');
             return;
         }
         btn.closest('.tpl-row').remove();

@@ -105,7 +105,7 @@
                 <a href="{{ route('admin.templates.edit', $tpl) }}" class="text-xs font-semibold text-forest underline underline-offset-2 hover:text-forest-hover">
                     Edit Paket Menu
                 </a>
-                <form method="POST" action="{{ route('admin.templates.destroy', $tpl) }}" onsubmit="return confirm('Hapus paket preset ini?')">
+                <form method="POST" action="{{ route('admin.templates.destroy', $tpl) }}" data-confirm="Hapus paket preset ini?" data-confirm-title="Hapus Paket Preset" data-confirm-variant="danger">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="text-xs font-semibold text-fat hover:underline cursor-pointer">Hapus</button>

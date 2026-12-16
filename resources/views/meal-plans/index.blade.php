@@ -14,7 +14,7 @@
             <label for="mp-date" class="sr-only">Pilih tanggal rencana makan</label>
             <input id="mp-date" type="date" name="date" value="{{ $date }}" onchange="this.form.submit()" class="np-input w-auto np-num">
         </form>
-        <form method="POST" action="{{ route('meal-plans.auto-generate') }}" onsubmit="return confirm('Generate ulang Meal Plan untuk tanggal {{ $date }}? Rencana lama pada tanggal ini akan diganti.')">
+        <form method="POST" action="{{ route('meal-plans.auto-generate') }}" data-confirm="Generate ulang Meal Plan untuk tanggal {{ $date }}? Rencana lama pada tanggal ini akan diganti." data-confirm-title="Auto-Generate Meal Plan" data-confirm-ok="Generate Menu">
             @csrf
             <input type="hidden" name="plan_date" value="{{ $date }}">
             <button type="submit" class="np-btn-primary">Auto-Generate Menu</button>
@@ -62,7 +62,7 @@
                             </div>
                             <p class="font-semibold text-sm text-ink">{{ $tpl->name }}</p>
                             <p class="text-xs text-ink-muted np-num mt-1">P {{ $tpl->totalProtein() }}g · K {{ $tpl->totalCarbs() }}g · L {{ $tpl->totalFat() }}g · {{ $tpl->items->count() }} menu</p>
-                            <form method="POST" action="{{ route('meal-plans.apply-template', $tpl) }}" class="mt-3" onsubmit="return confirm('Terapkan paket {{ $tpl->name }} ke tanggal {{ $date }}?')">
+                            <form method="POST" action="{{ route('meal-plans.apply-template', $tpl) }}" class="mt-3" data-confirm="Terapkan paket {{ $tpl->name }} ke tanggal {{ $date }}?" data-confirm-title="Terapkan Paket Preset" data-confirm-ok="Terapkan Paket">
                                 @csrf
                                 <input type="hidden" name="plan_date" value="{{ $date }}">
                                 <button type="submit" class="w-full min-h-9 rounded-lg bg-forest-soft hover:bg-forest text-forest hover:text-white border border-forest/20 text-xs font-semibold transition cursor-pointer">
@@ -79,7 +79,11 @@
             <h2 class="text-base font-semibold text-ink mb-4">Tambah Menu Manual</h2>
         <form method="POST" action="{{ route('meal-plans.store') }}" class="space-y-4">
             @csrf
-            <input type="hidden" name="plan_date" value="{{ $date }}">
+
+            <div>
+                <label for="mp-plan-date" class="np-label">Tanggal Rencana</label>
+                <input id="mp-plan-date" type="date" name="plan_date" value="{{ $date }}" required class="np-input np-num">
+            </div>
 
             <div>
                 <label for="mp-type" class="np-label">Waktu Makan</label>
@@ -165,7 +169,7 @@
                                         </form>
                                     @endif
 
-                                    <form method="POST" action="{{ route('meal-plans.destroy', $plan) }}" onsubmit="return confirm('Hapus menu ini dari Meal Plan?')">
+                                    <form method="POST" action="{{ route('meal-plans.destroy', $plan) }}" data-confirm="Hapus menu ini dari Meal Plan?" data-confirm-title="Hapus Menu" data-confirm-variant="danger">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="min-h-9 px-2.5 rounded-lg bg-fat-soft hover:bg-fat/15 text-fat text-xs font-semibold transition cursor-pointer">

@@ -148,16 +148,26 @@
         <main id="main-content" class="flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8 max-w-7xl w-full mx-auto">
             {{-- Flash Notices --}}
             @if(session('success'))
-                <div role="status" class="mb-6 rounded-xl bg-forest-soft border border-forest/20 px-4 py-3 text-sm text-forest flex items-center gap-2.5 np-flash">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                    <span>{{ session('success') }}</span>
+                <div role="status" class="mb-6 rounded-xl bg-forest-soft border border-forest/20 px-4 py-3 text-sm text-forest flex items-center justify-between gap-3 np-flash">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" aria-label="Tutup notifikasi" class="p-1 rounded-lg hover:bg-forest/10 text-forest transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             @endif
 
             @if(session('error'))
-                <div role="alert" class="mb-6 rounded-xl bg-fat-soft border border-fat/25 px-4 py-3 text-sm text-fat flex items-center gap-2.5 np-flash">
-                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span>{{ session('error') }}</span>
+                <div role="alert" class="mb-6 rounded-xl bg-fat-soft border border-fat/25 px-4 py-3 text-sm text-fat flex items-center justify-between gap-3 np-flash">
+                    <div class="flex items-center gap-2.5">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                    <button type="button" onclick="dismissFlash(this)" aria-label="Tutup notifikasi" class="p-1 rounded-lg hover:bg-fat/10 text-fat transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
                 </div>
             @endif
 
@@ -177,6 +187,25 @@
     </div>
 </div>
 
+{{-- Custom Confirm & Alert Modal --}}
+<div id="np-modal-backdrop" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px] np-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="np-modal-title">
+    <div id="np-modal-box" class="w-full max-w-md bg-surface border border-line-strong rounded-xl p-6 shadow-lg np-modal-panel">
+        <div class="flex items-start gap-3.5">
+            <div id="np-modal-icon" class="w-10 h-10 rounded-lg bg-forest-soft text-forest flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0 flex-1">
+                <h3 id="np-modal-title" class="text-base font-bold text-ink">Konfirmasi</h3>
+                <p id="np-modal-message" class="text-sm text-ink-muted mt-1 leading-relaxed"></p>
+            </div>
+        </div>
+        <div class="mt-6 flex items-center justify-end gap-2.5">
+            <button id="np-modal-cancel" type="button" class="np-btn-secondary">Batal</button>
+            <button id="np-modal-confirm" type="button" class="np-btn-primary">Ya, Lanjutkan</button>
+        </div>
+    </div>
+</div>
+
 <script>
     function toggleSidebar(open) {
         const sidebar = document.getElementById('app-sidebar');
@@ -193,11 +222,115 @@
         }
     }
 
+    function dismissFlash(button) {
+        const el = button.closest('.np-flash');
+        if (!el) return;
+        el.classList.add('is-closing');
+        setTimeout(() => el.remove(), 190);
+    }
+
     (function () {
-        // Save scroll position & skip full-page entrance on non-AJAX form submissions
+        const backdrop = document.getElementById('np-modal-backdrop');
+        const titleEl = document.getElementById('np-modal-title');
+        const msgEl = document.getElementById('np-modal-message');
+        const iconEl = document.getElementById('np-modal-icon');
+        const cancelBtn = document.getElementById('np-modal-cancel');
+        const confirmBtn = document.getElementById('np-modal-confirm');
+        let pendingForm = null;
+
+        function closeModal() {
+            if (!backdrop) return;
+            backdrop.classList.remove('is-open');
+            pendingForm = null;
+            setTimeout(() => {
+                if (!backdrop.classList.contains('is-open')) {
+                    backdrop.classList.add('hidden');
+                    backdrop.classList.remove('flex');
+                }
+            }, 220);
+        }
+
+        function openModal({ title, message, okText, variant, showCancel, form }) {
+            pendingForm = form || null;
+            titleEl.textContent = title || 'Konfirmasi';
+            msgEl.textContent = message || '';
+            confirmBtn.textContent = okText || 'Ya, Lanjutkan';
+
+            if (variant === 'danger') {
+                iconEl.className = 'w-10 h-10 rounded-lg bg-fat-soft text-fat flex items-center justify-center shrink-0';
+                confirmBtn.className = 'np-btn-danger';
+            } else {
+                iconEl.className = 'w-10 h-10 rounded-lg bg-forest-soft text-forest flex items-center justify-center shrink-0';
+                confirmBtn.className = 'np-btn-primary';
+            }
+
+            cancelBtn.classList.toggle('hidden', showCancel === false);
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    backdrop.classList.add('is-open');
+                    confirmBtn.focus();
+                });
+            });
+        }
+
+        window.npNotify = function (message, title = 'Perhatian') {
+            openModal({
+                title: title,
+                message: message,
+                okText: 'Mengerti',
+                variant: 'primary',
+                showCancel: false,
+                form: null,
+            });
+        };
+
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        if (backdrop) {
+            backdrop.addEventListener('click', function (e) {
+                if (e.target === backdrop) closeModal();
+            });
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && backdrop && !backdrop.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+        if (confirmBtn) {
+            confirmBtn.addEventListener('click', function () {
+                const formToSubmit = pendingForm;
+                closeModal();
+                if (formToSubmit) {
+                    try {
+                        sessionStorage.setItem('np_skip_enter', '1');
+                        sessionStorage.setItem('np_scroll_from', String(Math.round(window.scrollY || 0)));
+                    } catch (e) {}
+                    HTMLFormElement.prototype.submit.call(formToSubmit);
+                }
+            });
+        }
+
+        // Intercept forms with data-confirm and handle scroll state on normal submits
         document.addEventListener('submit', function (event) {
             const form = event.target;
-            if (!form || form.classList.contains('js-water-form')) return;
+            if (!form) return;
+
+            if (form.dataset.confirm) {
+                event.preventDefault();
+                openModal({
+                    title: form.dataset.confirmTitle || 'Konfirmasi Aksi',
+                    message: form.dataset.confirm,
+                    okText: form.dataset.confirmOk || (form.dataset.confirmVariant === 'danger' ? 'Ya, Hapus' : 'Ya, Lanjutkan'),
+                    variant: form.dataset.confirmVariant || 'primary',
+                    showCancel: true,
+                    form: form,
+                });
+                return;
+            }
+
+            if (form.classList.contains('js-water-form')) return;
             try {
                 sessionStorage.setItem('np_skip_enter', '1');
                 sessionStorage.setItem('np_scroll_from', String(Math.round(window.scrollY || 0)));

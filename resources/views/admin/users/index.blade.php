@@ -63,7 +63,7 @@
                         <td class="px-4 py-3.5 text-right whitespace-nowrap">
                             <a href="{{ route('admin.users.edit', $u) }}" class="text-xs font-semibold text-ink underline underline-offset-2 mr-2.5">Edit</a>
                             @if($u->id !== auth()->id())
-                                <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline" onsubmit="return confirm('Hapus pengguna ini beserta seluruh catatannya?')">
+                                <form method="POST" action="{{ route('admin.users.destroy', $u) }}" class="inline" data-confirm="Hapus pengguna ini beserta seluruh catatannya?" data-confirm-title="Hapus Pengguna" data-confirm-variant="danger">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs font-semibold text-fat hover:underline cursor-pointer">Hapus</button>

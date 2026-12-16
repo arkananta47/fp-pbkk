@@ -93,7 +93,7 @@
                                 </form>
                             @endif
                             <a href="{{ route('admin.foods.edit', $food) }}" class="text-xs font-semibold text-forest underline underline-offset-2 mr-3">Edit</a>
-                            <form method="POST" action="{{ route('admin.foods.destroy', $food) }}" class="inline" onsubmit="return confirm('Hapus makanan ini dari katalog?')">
+                            <form method="POST" action="{{ route('admin.foods.destroy', $food) }}" class="inline" data-confirm="Hapus makanan ini dari katalog?" data-confirm-title="Hapus Makanan" data-confirm-variant="danger">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="text-xs font-semibold text-fat hover:underline cursor-pointer">Hapus</button>

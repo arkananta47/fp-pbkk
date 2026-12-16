@@ -194,7 +194,7 @@
                                 <p class="text-xs text-ink-faint">{{ $wl->notes }}</p>
                             @endif
                         </div>
-                        <form method="POST" action="{{ route('weight-logs.destroy', $wl) }}" onsubmit="return confirm('Hapus catatan berat badan ini?')">
+                        <form method="POST" action="{{ route('weight-logs.destroy', $wl) }}" data-confirm="Hapus catatan berat badan ini?" data-confirm-title="Hapus Riwayat" data-confirm-variant="danger">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-xs font-semibold text-fat hover:underline cursor-pointer">Hapus</button>
